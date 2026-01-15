@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+import numpy as np
+import itur
+import matplotlib.pyplot as plt
+import os
+
+PLOT_DIR = "figures"
+os.makedirs(PLOT_DIR, exist_ok=True)
+
+# -------------------------------------------------
+# Configuration
+# -------------------------------------------------
+LAT = 47.0707
+LON = 15.4395
+FREQ = 20.0       # GHz
+EL = 35.0         # degrees
+D = 1.2           # m
+ETA = 0.65
+HS = 0.35         # km
+P_EXCEED = 0.01
+
+DAYS = 30
+NS = DAYS * 24 * 3600   # MUST be integer seconds
+TS = 1                 # MUST be 1 for total_attenuation_synthesis
+
+MAX_FADE_DB = 40.0
+
+# -------------------------------------------------
+# Model setup
+# -------------------------------------------------
+itur.models.itu1853.change_version(1)
+itur.models.itu1853.set_seed(42)
+
+print("Simulating tropospheric attenuation for Graz, Austria")
+print(f"Samples: {NS}")
+
+# -------------------------------------------------
+# Run synthesis
+# -------------------------------------------------
+Ag_Av, Ac, Ar, As, A = itur.models.itu1853.total_attenuation_synthesis(
+    lat=LAT,
+    lon=LON,
+    f=FREQ,
+    el=EL,
+    p=P_EXCEED,
+    D=D,
+    Ns=NS,
+    Ts=1,
+    hs=HS,
+    eta=ETA,
+    return_contributions=True,
+)
+
+# Convert to numpy
+Ag_Av = np.asarray(Ag_Av)
+Ac = np.asarray(Ac)
+Ar = np.asarray(Ar)
+As = np.asarray(As)
+A = np.asarray(A)
+
+# -------------------------------------------------
+# Physical clipping
+# -------------------------------------------------
+A_clipped = np.clip(A, 0.0, MAX_FADE_DB)
+
+# -------------------------------------------------
+# Statistics
+# -------------------------------------------------
+def report(name, x):
+    print(f"\n{name}")
+    print(f"  Max: {np.max(x):6.2f} dB")
+    print(f"  1% : {np.percentile(x, 99):6.2f} dB")
+    print(f"  Mean: {np.mean(x):6.2f} dB")
+
+print("\n--- Components ---")
+report("Gaseous (O2 + H2O)", Ag_Av)
+report("Cloud", Ac)
+report("Rain", Ar)
+report("Scintillation", As)
+
+print("\n--- Total ---")
+report("Total (raw)", A)
+report("Total (clipped)", A_clipped)
+
+
+# ------------------------------
+# Plot: Time series of components (downsampled for 30 days)
+# ------------------------------
+plt.figure(figsize=(14, 6))
+time = np.arange(NS) / 3600  # hours
+
+# Downsample factor: 1 sample per minute
+factor = 60
+time_plot = time[::factor]
+Ag_Av_plot = Ag_Av[::factor]
+Ac_plot    = Ac[::factor]
+Ar_plot    = Ar[::factor]
+As_plot    = As[::factor]
+A_plot     = A[::factor]
+
+plt.plot(time_plot, Ag_Av_plot, label="Gaseous (O2 + H2O)")
+plt.plot(time_plot, Ac_plot, label="Cloud")
+plt.plot(time_plot, Ar_plot, label="Rain")
+plt.plot(time_plot, As_plot, label="Scintillation")
+plt.plot(time_plot, A_plot, label="Total", color="black", linewidth=2)
+
+plt.xlabel("Time (hours)")
+plt.ylabel("Attenuation (dB)")
+plt.title("Tropospheric Attenuation Components (Graz, 30 days, downsampled)")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.savefig(f"{PLOT_DIR}/time_series.png", dpi=150)
+plt.close()
+
+
+# ------------------------------
+# Plot: Exceedance curves for full 30 days (downsampled for plotting)
+# ------------------------------
+plt.figure(figsize=(10, 6))
+
+def plot_exceedance(x, label, max_points=50000):
+    x_sorted = np.sort(x)[::-1]  # sort descending
+    if len(x_sorted) > max_points:
+        idx = np.linspace(0, len(x_sorted)-1, max_points).astype(int)
+        x_sorted = x_sorted[idx]
+    p = np.linspace(0, 100, len(x_sorted))  # % of time exceeded
+    plt.semilogx(p, x_sorted, label=label)
+
+plot_exceedance(Ag_Av, "Gaseous (O2 + H2O)")
+plot_exceedance(Ac, "Cloud")
+plot_exceedance(Ar, "Rain")
+plot_exceedance(As, "Scintillation")
+plot_exceedance(A, "Total")
+
+plt.gca().invert_xaxis()  # rare events on left
+plt.xlabel("Exceedance (%)")
+plt.ylabel("Attenuation (dB)")
+plt.title("Exceedance Curves - 30 Days (Graz, 20 GHz, 35°)")
+plt.legend()
+plt.grid(True, which="both", linestyle="--")
+plt.tight_layout()
+plt.savefig(f"{PLOT_DIR}/exceedance_curves.png", dpi=150)
+plt.close()
+
+
+
+print("\nDone.")
+
+

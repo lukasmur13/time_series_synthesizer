@@ -6,6 +6,9 @@ import os
 
 PLOT_DIR = "figures"
 os.makedirs(PLOT_DIR, exist_ok=True)
+STATS_DIR = "stats"
+os.makedirs(STATS_DIR, exist_ok=True)
+
 
 # -------------------------------------------------
 # Configuration
@@ -19,7 +22,7 @@ ETA = 0.65
 HS = 0.35         # km
 P_EXCEED = 0.01
 
-DAYS = 30
+DAYS = 1
 NS = DAYS * 24 * 3600   # MUST be integer seconds
 TS = 1                 # MUST be 1 for total_attenuation_synthesis
 
@@ -82,6 +85,28 @@ print("\n--- Total ---")
 report("Total (raw)", A)
 report("Total (clipped)", A_clipped)
 
+# ------------------------------
+# Save statistics to a text file
+# ------------------------------
+stats_file = os.path.join(STATS_DIR, f"attenuation_statistics_{DAYS}_days.txt")
+with open(stats_file, "w") as f:
+    def report_file(name, x):
+        f.write(f"{name}\n")
+        f.write(f"  Max: {np.max(x):6.2f} dB\n")
+        f.write(f"  1% : {np.percentile(x, 99):6.2f} dB\n")
+        f.write(f"  Mean: {np.mean(x):6.2f} dB\n\n")
+
+    f.write("--- Components ---\n\n")
+    report_file("Gaseous (O2 + H2O)", Ag_Av)
+    report_file("Cloud", Ac)
+    report_file("Rain", Ar)
+    report_file("Scintillation", As)
+
+    f.write("--- Total ---\n\n")
+    report_file("Total (raw)", A)
+    report_file("Total (clipped)", A_clipped)
+
+print(f"\nStatistics saved to: {stats_file}")
 
 # ------------------------------
 # Plot: Time series of components (downsampled for 30 days)
@@ -106,11 +131,11 @@ plt.plot(time_plot, A_plot, label="Total", color="black", linewidth=2)
 
 plt.xlabel("Time (hours)")
 plt.ylabel("Attenuation (dB)")
-plt.title("Tropospheric Attenuation Components (Graz, 30 days, downsampled)")
+plt.title(f"Tropospheric Attenuation Components (Graz, {DAYS} days, downsampled)")
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.savefig(f"{PLOT_DIR}/time_series.png", dpi=150)
+plt.savefig(f"{PLOT_DIR}/time_series_{DAYS}_days.png", dpi=150)
 plt.close()
 
 
@@ -136,11 +161,11 @@ plot_exceedance(A, "Total")
 plt.gca().invert_xaxis()  # rare events on left
 plt.xlabel("Exceedance (%)")
 plt.ylabel("Attenuation (dB)")
-plt.title("Exceedance Curves - 30 Days (Graz, 20 GHz, 35°)")
+plt.title(f"Exceedance Curves - {DAYS} days (Graz, {FREQ} GHz, {EL}°)")
 plt.legend()
 plt.grid(True, which="both", linestyle="--")
 plt.tight_layout()
-plt.savefig(f"{PLOT_DIR}/exceedance_curves.png", dpi=150)
+plt.savefig(f"{PLOT_DIR}/exceedance_curves_{DAYS}_days.png", dpi=150)
 plt.close()
 
 

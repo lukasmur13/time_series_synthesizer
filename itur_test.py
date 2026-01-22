@@ -14,6 +14,13 @@ c_si = c.value
 # -------------------------------------------------
 # Configuration
 # -------------------------------------------------
+# Kiruna, Sweden
+
+LOC = "Kiruna"
+LAT = 67.848889
+LON = 20.302778
+HS = 0.579
+EL = 13.6
 
 # Svalbard Satellite Station
 """
@@ -24,14 +31,24 @@ HS = 0.4
 EL = 2.9
 """
 # López de Micay Colombia
-
+"""
 LOC = "López_de_Micay"
 LAT = 2.845861
 LON = -77.248056
 HS = 0.089
-EL = -20.2
+EL = 20.2
 """
+# 0°N, 0°E
+"""
+LOC = "0°N_0°E"
+LAT = 0.0
+LON = 0.0
+HS = 0.0
+EL = 80.8
+"""
+
 # Graz
+"""
 LOC = "Graz"
 LAT = 47.0707
 LON = 15.4395
@@ -44,8 +61,8 @@ ETA = 0.35                              # 0.3-0.4 for patch antennas when detail
 
 P_EXCEED = 0.01
 
-DAYS = 365
-TS = 60                                 # sample interval
+DAYS = 1
+TS = 1                                 # sample interval
 NS = int(DAYS * 24 * 3600 / TS)
 
 MAX_FADE_DB = 40.0
@@ -56,7 +73,7 @@ MAX_FADE_DB = 40.0
 itur.models.itu1853.change_version(1)
 itur.models.itu1853.set_seed(42)
 
-print("Simulating tropospheric attenuation for Graz, Austria")
+print(f"Simulating tropospheric attenuation for {LOC}")
 print(f"Samples: {NS}")
 
 # -------------------------------------------------
@@ -187,7 +204,7 @@ plt.title(f"Exceedance Curves - {DAYS} days ({LOC}, {FREQ} GHz, {EL}°)")
 plt.legend()
 plt.grid(True, which="both", linestyle="--")
 plt.tight_layout()
-plt.savefig(f"{PLOT_DIR}/exceedance_curves_{DAYS}_days{LOC}.png", dpi=150)
+plt.savefig(f"{PLOT_DIR}/exceedance_curves_{DAYS}_days_{LOC}.png", dpi=150)
 plt.close()
 
 

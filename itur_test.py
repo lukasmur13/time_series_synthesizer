@@ -3,28 +3,29 @@ import numpy as np
 import itur
 import matplotlib.pyplot as plt
 import os
+from astropy.constants import c
 
 PLOT_DIR = "figures"
 os.makedirs(PLOT_DIR, exist_ok=True)
 STATS_DIR = "stats"
 os.makedirs(STATS_DIR, exist_ok=True)
-
+c_si = c.value
 
 # -------------------------------------------------
 # Configuration
 # -------------------------------------------------
 LAT = 47.0707
 LON = 15.4395
-FREQ = 20.0       # GHz
-EL = 35.0         # degrees
-D = 1.2           # m
-ETA = 0.65
-HS = 0.35         # km
+FREQ = 20.0                             # GHz
+EL = 35.0                               # degrees
+D = 0.7 * c_si / (FREQ * 1e9)           # m
+ETA = 0.35                              # 0.3-0.4 for patch antennas when detailed antenna data is unavailable
+HS = 0.35                               # km
 P_EXCEED = 0.01
 
 DAYS = 1
-NS = DAYS * 24 * 3600   # MUST be integer seconds
-TS = 1                 # MUST be 1 for total_attenuation_synthesis
+NS = DAYS * 24 * 3600
+TS = 1                 # must be 1 for total_attenuation_synthesis
 
 MAX_FADE_DB = 40.0
 

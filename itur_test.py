@@ -14,18 +14,39 @@ c_si = c.value
 # -------------------------------------------------
 # Configuration
 # -------------------------------------------------
+
+# Svalbard Satellite Station
+"""
+LOC = "Svalbard"
+LAT = 78.229772
+LON = 15.407786
+HS = 0.4
+EL = 2.9
+"""
+# López de Micay Colombia
+
+LOC = "López_de_Micay"
+LAT = 2.845861
+LON = -77.248056
+HS = 0.089
+EL = -20.2
+"""
+# Graz
+LOC = "Graz"
 LAT = 47.0707
 LON = 15.4395
-FREQ = 20.0                             # GHz
+HS = 0.35                               # km
 EL = 35.0                               # degrees
+"""
+FREQ = 20.0                             # GHz
 D = 0.7 * c_si / (FREQ * 1e9)           # m
 ETA = 0.35                              # 0.3-0.4 for patch antennas when detailed antenna data is unavailable
-HS = 0.35                               # km
+
 P_EXCEED = 0.01
 
-DAYS = 1
-NS = DAYS * 24 * 3600
-TS = 1                 # must be 1 for total_attenuation_synthesis
+DAYS = 365
+TS = 60                                 # sample interval
+NS = int(DAYS * 24 * 3600 / TS)
 
 MAX_FADE_DB = 40.0
 
@@ -49,7 +70,7 @@ Ag_Av, Ac, Ar, As, A = itur.models.itu1853.total_attenuation_synthesis(
     p=P_EXCEED,
     D=D,
     Ns=NS,
-    Ts=1,
+    Ts=TS,
     hs=HS,
     eta=ETA,
     return_contributions=True,
@@ -89,7 +110,7 @@ report("Total (clipped)", A_clipped)
 # ------------------------------
 # Save statistics to a text file
 # ------------------------------
-stats_file = os.path.join(STATS_DIR, f"attenuation_statistics_{DAYS}_days.txt")
+stats_file = os.path.join(STATS_DIR, f"attenuation_statistics_{DAYS}_days_{LOC}.txt")
 with open(stats_file, "w") as f:
     def report_file(name, x):
         f.write(f"{name}\n")
@@ -132,11 +153,11 @@ plt.plot(time_plot, A_plot, label="Total", color="black", linewidth=2)
 
 plt.xlabel("Time (hours)")
 plt.ylabel("Attenuation (dB)")
-plt.title(f"Tropospheric Attenuation Components (Graz, {DAYS} days, downsampled)")
+plt.title(f"Tropospheric Attenuation Components ({LOC}, {DAYS} days, downsampled)")
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.savefig(f"{PLOT_DIR}/time_series_{DAYS}_days.png", dpi=150)
+plt.savefig(f"{PLOT_DIR}/time_series_{DAYS}_days_{LOC}.png", dpi=150)
 plt.close()
 
 
@@ -162,11 +183,11 @@ plot_exceedance(A, "Total")
 plt.gca().invert_xaxis()  # rare events on left
 plt.xlabel("Exceedance (%)")
 plt.ylabel("Attenuation (dB)")
-plt.title(f"Exceedance Curves - {DAYS} days (Graz, {FREQ} GHz, {EL}°)")
+plt.title(f"Exceedance Curves - {DAYS} days ({LOC}, {FREQ} GHz, {EL}°)")
 plt.legend()
 plt.grid(True, which="both", linestyle="--")
 plt.tight_layout()
-plt.savefig(f"{PLOT_DIR}/exceedance_curves_{DAYS}_days.png", dpi=150)
+plt.savefig(f"{PLOT_DIR}/exceedance_curves_{DAYS}_days{LOC}.png", dpi=150)
 plt.close()
 
 

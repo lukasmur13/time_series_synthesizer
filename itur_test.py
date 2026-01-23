@@ -15,21 +15,21 @@ c_si = c.value
 # Configuration
 # -------------------------------------------------
 # Kiruna, Sweden
-
+"""
 LOC = "Kiruna"
 LAT = 67.848889
 LON = 20.302778
 HS = 0.579
 EL = 13.6
-
-# Svalbard Satellite Station
 """
+# Svalbard Satellite Station
+
 LOC = "Svalbard"
 LAT = 78.229772
 LON = 15.407786
 HS = 0.4
 EL = 2.9
-"""
+
 # López de Micay Colombia
 """
 LOC = "López_de_Micay"
@@ -61,8 +61,8 @@ ETA = 0.35                              # 0.3-0.4 for patch antennas when detail
 
 P_EXCEED = 0.01
 
-DAYS = 1
-TS = 1                                 # sample interval
+DAYS = 365
+TS = 60                                 # sample interval
 NS = int(DAYS * 24 * 3600 / TS)
 
 MAX_FADE_DB = 40.0

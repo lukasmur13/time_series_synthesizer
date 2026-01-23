@@ -1,0 +1,34 @@
+--- Components ---
+
+Gaseous (O2 + H2O)
+  Max:   0.18 dB
+  1% :   0.17 dB
+  Mean:   0.13 dB
+
+Cloud
+  Max:   7.76 dB
+  1% :   3.86 dB
+  Mean:   0.57 dB
+
+Rain
+  Max:   5.80 dB
+  1% :   0.88 dB
+  Mean:   0.03 dB
+
+Scintillation
+  Max:   0.01 dB
+  1% :   0.00 dB
+  Mean:   0.00 dB
+
+--- Total ---
+
+Total (raw)
+  Max:   7.91 dB
+  1% :   4.03 dB
+  Mean:   0.73 dB
+
+Total (clipped)
+  Max:   7.91 dB
+  1% :   4.03 dB
+  Mean:   0.73 dB
+
